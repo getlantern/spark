@@ -14,9 +14,9 @@ matching pubkey loads it with no app-store release.
 
 | Piece | Status |
 |---|---|
-| Prod keypair minted | ✅ |
+| Prod keypair minted | ✅ rotated 2026-12-21 (v0.1.6): the first key, `1f090afa…85ce`, was read from Vault in the December incident. Releases up to v0.1.5 trust only that key |
 | **Private half** in Vault | ✅ `secret/lantern_cloud/spark` field `SPARK_MODULE_SIGNING_KEY` (base64 of the DER PKCS#8) |
-| **Public half** pinned in CI | ✅ repo variable `SPARK_MODULE_PUBKEY_HEX = 1f090afa…85ce` on `getlantern/spark`; `release.yml` builds `--features bip324` when set |
+| **Public half** pinned in CI | ✅ repo variable `SPARK_MODULE_PUBKEY_HEX = fd521b78…b688` on `getlantern/spark`; `release.yml` builds `--features bip324` when set |
 | Pubkey ↔ Vault-key match | ✅ verified (derived pubkey == pinned variable) |
 | Committed `.spkw` (`bip324`, `obfs-xor`) | ⚠️ **dev-key-signed test fixtures only** — not for prod |
 | **Prod-signed module produced / distributed** | ❌ **gap** — nothing prod-signed exists yet, and the module *distribution* step isn't built |
@@ -48,13 +48,13 @@ First, **confirm the key you pulled is the one clients pin** — `sign-module pu
 pubkey hex, which must equal the pinned `SPARK_MODULE_PUBKEY_HEX`:
 ```bash
 cargo run -q -p spark-core --features module-signer --bin sign-module -- pubkey --key-pkcs8 "$tmp/prod-module.pkcs8"
-# → must print: 1f090afa1b640732f5d1e8536ee49fe7a9bf73581f313101c7543d5ff13a85ce
+# → must print: fd521b78d84a70b36fd3e7d2594f55ad2c54351c9bcdb9c42e173f60c716b688
 ```
 That guards against signing with the wrong key. Then **confirm the signed artifact itself validates** under
 that pinned pubkey — this runs the exact check the client runs (`ModuleVerifier::verify`):
 ```bash
 cargo run -q -p spark-core --features module-signer --bin sign-module -- \
-  verify dist/modules/bip324.spkw --pubkey-hex 1f090afa1b640732f5d1e8536ee49fe7a9bf73581f313101c7543d5ff13a85ce
+  verify dist/modules/bip324.spkw --pubkey-hex fd521b78d84a70b36fd3e7d2594f55ad2c54351c9bcdb9c42e173f60c716b688
 # → OK: 'bip324' v1 verifies under the given pubkey (…)   [exit 0; non-zero + "verification FAILED" on mismatch]
 ```
 **Do not distribute an artifact that doesn't verify.**
@@ -81,7 +81,7 @@ every client. Run `verify` against the pinned pubkey on the `.spkb` too — it d
 artifact's magic, so it is the same invocation:
 ```bash
 cargo run -q -p spark-core --features module-signer --bin sign-module -- \
-  verify dist/modules/bip324.spkb --pubkey-hex 1f090afa1b640732f5d1e8536ee49fe7a9bf73581f313101c7543d5ff13a85ce
+  verify dist/modules/bip324.spkb --pubkey-hex fd521b78d84a70b36fd3e7d2594f55ad2c54351c9bcdb9c42e173f60c716b688
 # → OK: bundle 'bip324' v1 verifies under the given pubkey — 1 genome(s), 23292 bytes wasm, …
 ```
 
